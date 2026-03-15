@@ -1,0 +1,130 @@
+{
+  "summary": "Voxtral PWA - Mobile-first Progressive Web App for real-time voice transcription using Mistral's Voxtral API. Phase 1 COMPLETE: Foundation scaffolded with all screens, services, stores, and components. Ready to test.",
+  "nodes": {
+    "project_overview": {
+      "description": "Voxtral App - Mobile PWA for real-time voice transcription. React + Vite + Tailwind + Capacitor stack.",
+      "data": {
+        "status": "phase1_complete",
+        "tech_stack": {
+          "framework": "React 18",
+          "build": "Vite",
+          "styling": "Tailwind CSS",
+          "state": "Zustand",
+          "mobile": "Capacitor",
+          "storage": "IndexedDB (Dexie)",
+          "audio": "Web Audio API + AudioWorklet"
+        },
+        "target_platforms": ["iOS", "Android", "Web"],
+        "mvp_features": ["live_transcription", "recording_controls", "transcript_display", "save_transcripts", "copy_share", "language_selection", "dark_light_mode"]
+      },
+      "assets": []
+    },
+    "voxtral_api": {
+      "description": "Mistral's Voxtral audio transcription API - supports both offline (batch) and realtime (WebSocket) modes",
+      "data": {
+        "base_url": "https://api.mistral.ai",
+        "realtime_ws": "wss://api.mistral.ai",
+        "offline_endpoint": "/v1/audio/transcriptions",
+        "models": {
+          "realtime": "voxtral-mini-transcribe-realtime-2602",
+          "offline": "voxtral-mini-latest"
+        },
+        "pricing": "$0.001/minute",
+        "audio_format": {
+          "encoding": "pcm_s16le",
+          "sample_rates": [8000, 16000, 22050, 44100, 48000],
+          "default_sample_rate": 16000
+        },
+        "supported_languages": ["en", "zh", "hi", "es", "ar", "fr", "pt", "ru", "de", "ja", "ko", "it", "nl"]
+      },
+      "assets": ["notes/research/voxtral_api_research.md"]
+    },
+    "audio_service": {
+      "description": "AudioService - handles microphone capture, PCM conversion via AudioWorklet, and streaming to TranscriptionService",
+      "data": {
+        "file": "src/services/audio.service.ts",
+        "responsibilities": ["startRecording", "stopRecording", "pauseRecording", "getAudioLevel"],
+        "dependencies": ["Web Audio API", "MediaDevices", "AudioWorklet"],
+        "output_format": "PCM Int16 @ 16kHz"
+      },
+      "assets": []
+    },
+    "transcription_service": {
+      "description": "TranscriptionService - WebSocket client for Voxtral realtime API, handles connection, audio streaming, and transcript events",
+      "data": {
+        "file": "src/services/transcription.service.ts",
+        "responsibilities": ["connectRealtime", "sendAudioChunk", "onTranscript", "disconnect"],
+        "websocket_url": "wss://api.mistral.ai/v1/audio/transcriptions/realtime",
+        "model": "voxtral-mini-transcribe-realtime-2602"
+      },
+      "assets": []
+    },
+    "storage_service": {
+      "description": "StorageService - IndexedDB persistence via Dexie for transcripts and settings",
+      "data": {
+        "file": "src/services/storage.service.ts",
+        "responsibilities": ["saveTranscript", "getTranscripts", "deleteTranscript", "searchTranscripts"],
+        "library": "Dexie"
+      },
+      "assets": []
+    },
+    "screens": {
+      "description": "App screens - HomeScreen (transcript list), RecordScreen (live recording), DetailScreen (view/edit), SettingsScreen",
+      "data": {
+        "files": {
+          "HomeScreen": "src/screens/HomeScreen.tsx",
+          "RecordScreen": "src/screens/RecordScreen.tsx",
+          "DetailScreen": "src/screens/DetailScreen.tsx",
+          "SettingsScreen": "src/screens/SettingsScreen.tsx"
+        }
+      },
+      "assets": []
+    },
+    "design_notes": {
+      "description": "Design documentation - full app design including UX flow, UI specs, architecture diagrams, and implementation phases",
+      "data": {
+        "version": "1.0",
+        "phases": 5,
+        "estimated_weeks": 5
+      },
+      "assets": ["notes/design/app_design.md"]
+    },
+    "research_notes": {
+      "description": "Research documentation - Voxtral API capabilities, pricing, SDK usage",
+      "data": {},
+      "assets": ["notes/research/voxtral_api_research.md"]
+    }
+  },
+  "edges": {
+    "project_uses_api": {
+      "nodes": ["project_overview", "voxtral_api"],
+      "relationship": "integrates with",
+      "data": {"type": "external_api"}
+    },
+    "project_documented_research": {
+      "nodes": ["project_overview", "research_notes"],
+      "relationship": "researched in",
+      "data": {}
+    },
+    "project_documented_design": {
+      "nodes": ["project_overview", "design_notes"],
+      "relationship": "designed in",
+      "data": {}
+    },
+    "audio_streams_to_transcription": {
+      "nodes": ["audio_service", "transcription_service"],
+      "relationship": "sends PCM chunks to",
+      "data": {}
+    },
+    "transcription_connects_api": {
+      "nodes": ["transcription_service", "voxtral_api"],
+      "relationship": "connects to",
+      "data": {}
+    },
+    "screens_use_services": {
+      "nodes": ["screens", "audio_service", "transcription_service", "storage_service"],
+      "relationship": "uses",
+      "data": {}
+    }
+  }
+}
